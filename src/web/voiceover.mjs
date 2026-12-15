@@ -40,7 +40,9 @@ export const SETTLE = { quietMs: 1000, pollMs: 100, maxMs: 5000, fixedMs: 1500 }
 // or lands in the next command's log. After such a capture the command keeps
 // polling the last phrase for LATE_SPEECH_MS and, once a new phrase arrives,
 // until a quiet second, and returns the late speech alone: the repeated
-// phrase was not spoken after the command.
+// phrase was not spoken after the command. When nothing comes the capture
+// stands, since VoiceOver repeating the same phrase looks the same to
+// Guidepup, and its context is marked `silent`.
 export const LATE_SPEECH_MS = 3000;
 
 // The VoiceOver preferences each start applies over Guidepup's own: hints
@@ -126,7 +128,7 @@ export const isTypedCharacter = (key) => typeof key === "string" && key.length =
 const contexts = new WeakMap();
 export const captureContext = (phrases) => contexts.get(phrases);
 
-async function recordContext(reader, phrases, command, settled, cursorMove) {
+async function recordContext(reader, phrases, command, settled, cursorMove, silent = false) {
   let cursor;
   if (typeof reader.itemText === "function") {
     try {
@@ -135,7 +137,7 @@ async function recordContext(reader, phrases, command, settled, cursorMove) {
       cursor = `unavailable (${error.message})`;
     }
   }
-  contexts.set(phrases, { command, settled, cursor, ...(cursorMove && { cursorMove }) });
+  contexts.set(phrases, { command, settled, cursor, ...(cursorMove && { cursorMove }), ...(silent && { silent }) });
   return phrases;
 }
 
@@ -547,11 +549,13 @@ export async function voiceOverCommand(reader, command, argument, timeoutMs, { f
       : reader[command]({ capture: true });
   await deadline(action, timeoutMs, `VoiceOver ${command}`, state);
   let phrases = speechLog(await reader.spokenPhraseLog());
+  let silent = false;
   if (isSilentCapture(phrases, settled)) {
     const late = await awaitLateSpeech(state.io, baseline);
     if (late.length) phrases = late;
+    else silent = true;
   }
-  return recordContext(reader, phrases, label, settled, cursorMove);
+  return recordContext(reader, phrases, label, settled, cursorMove, silent);
 }
 
 // Press `key` through the operating system inside one capture that stays

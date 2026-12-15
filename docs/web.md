@@ -240,8 +240,10 @@ changes what the evidence can say:
   VoiceOver's last phrase for three seconds and, once a new phrase arrives,
   until a quiet second, and records the late speech alone, so an answer a
   busy machine delays (a state VoiceOver announces after a Space) is not lost
-  to the next command. A command whose capture has its own speech never
-  waits.
+  to the next command. When nothing new comes, the capture stands, since
+  VoiceOver repeating the same phrase looks the same to Guidepup, and its
+  context (`captureContext`) is marked `silent: true`. A command whose
+  capture has its own speech never waits.
 - A `press` of one character that is not a letter or a digit (`:`, `/`) is
   typed through VoiceOver instead of pressed: Guidepup's press has key codes
   for only a handful of punctuation and sends nothing for the rest.

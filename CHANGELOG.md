@@ -1,11 +1,20 @@
 # Changelog
 
-All notable changes to `@irs-public/aloud`. Versions follow
+All notable changes to `@uswds/aloud`. Versions follow
 [semantic versioning](https://semver.org/); while the version is 0.x, a
 minor release may change output. Changes that can alter an existing
 adopter's results are listed under "Behavior changes".
 
 ## Unreleased
+
+### Packaging
+
+- **The project moved to [uswds/aloud](https://github.com/uswds/aloud).**
+  The package is `@uswds/aloud`; install it from GitHub
+  (`npm install --save-dev github:uswds/aloud`). Earlier history, issues and
+  pull requests are at
+  [IRS-Public/aloud](https://github.com/IRS-Public/aloud), and links in
+  older entries and validation records still point there.
 
 ### Behavior changes
 

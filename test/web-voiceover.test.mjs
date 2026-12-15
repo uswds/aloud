@@ -386,6 +386,8 @@ test("each capture remembers its command, the speech its settle discarded and th
   const pressed = await voiceOverCommand(reader, "press", "Tab", 1000);
   assert.deepEqual(captureContext(pressed), {
     command: "press Option+Tab", settled: ["Save email, button"], cursor: "Save email, button",
+    // The fake hears the same phrase before and after the key: VoiceOver said nothing new.
+    silent: true,
   });
   const moved = await voiceOverCommand(reader, "next", undefined, 1000);
   assert.equal(captureContext(moved).command, "next");
@@ -411,10 +413,13 @@ test("a capture that only repeats the settled phrase waits for late speech", asy
   const pressed = await voiceOverCommand(reader, "press", "Space", 1000);
   assert.deepEqual(pressed, ["unchecked"]);
   assert.deepEqual(captureContext(pressed).settled, ["Sojourner Truth, checked, checkbox"]);
-  // Nothing late: the capture stands, after the full wait.
+  // Nothing late: the capture stands, after the full wait, marked silent.
   io.lastPhrase = async () => "Sojourner Truth, checked, checkbox";
   const before = io.now();
-  assert.deepEqual(await voiceOverCommand(reader, "press", "Space", 1000), ["Sojourner Truth, checked, checkbox"]);
+  const silent = await voiceOverCommand(reader, "press", "Space", 1000);
+  assert.deepEqual(silent, ["Sojourner Truth, checked, checkbox"]);
+  assert.equal(captureContext(silent).silent, true);
+  assert.equal(captureContext(pressed).silent, undefined);
   assert.ok(io.now() - before >= SETTLE.quietMs + LATE_SPEECH_MS);
   // A capture with its own speech never waits: the settle hears the old
   // phrase, the Tab's capture the next checkbox.

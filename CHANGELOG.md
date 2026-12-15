@@ -16,6 +16,14 @@ adopter's results are listed under "Behavior changes".
   [IRS-Public/aloud](https://github.com/IRS-Public/aloud), and links in
   older entries and validation records still point there.
 
+### Added
+
+- **A silent VoiceOver capture says so.** When VoiceOver says nothing new
+  after a command and no late speech comes, the capture still holds the
+  phrase the settle before it left, since Guidepup cannot tell that from
+  VoiceOver repeating it, and its context (`captureContext`) now has
+  `silent: true`.
+
 ### Behavior changes
 
 - **The mouse pointer no longer follows VoiceOver's cursor.** Guidepup's
